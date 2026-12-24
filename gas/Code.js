@@ -1,5 +1,5 @@
 /**
- * Full Strength Workout Logger - Google Apps Script Backend
+ * Max Strength Workout Logger - Google Apps Script Backend
  * Exposes JSON API endpoints, uploads files to Google Drive, and uses Google Sheets as database.
  */
 
