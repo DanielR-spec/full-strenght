@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Dumbbell, Search, Database } from 'lucide-react';
+import { Dumbbell, Search, Database, TrendingUp } from 'lucide-react';
 import { getApiUrl } from '../api/client';
 
 interface LayoutProps {
@@ -17,7 +17,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="max-w-md mx-auto flex items-center justify-between">
           <Link to="/" className="flex items-center space-x-2 text-emerald-500 font-heading font-bold text-xl tracking-tight select-none">
             <Dumbbell className="h-6 w-6 stroke-[2.5]" />
-            <span>MAX STRENGTH</span>
+            <span>FULL STRENGTH</span>
           </Link>
           
           <div className="flex items-center space-x-2">
@@ -50,6 +50,16 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           >
             <Dumbbell className="h-5 w-5 mb-1" />
             <span className="text-[10px] font-semibold tracking-wide">Workouts</span>
+          </NavLink>
+          
+          <NavLink 
+            to="/progress" 
+            className={({ isActive }) => `flex flex-col items-center justify-center p-2 rounded-xl transition-all ${
+              isActive ? 'text-emerald-500 stroke-[2.5]' : 'text-zinc-500 hover:text-zinc-300'
+            }`}
+          >
+            <TrendingUp className="h-5 w-5 mb-1" />
+            <span className="text-[10px] font-semibold tracking-wide">Progress</span>
           </NavLink>
           
           <NavLink 
