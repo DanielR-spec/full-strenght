@@ -390,7 +390,7 @@ export const ExerciseDetail: React.FC = () => {
                   />
                   <label 
                     htmlFor="new-image-input"
-                    className="flex flex-col items-center justify-center p-8 rounded-2xl border border-dashed border-zinc-800 bg-zinc-905 hover:bg-zinc-900/50 text-zinc-500 hover:text-zinc-300 transition-all cursor-pointer text-center"
+                    className="flex flex-col items-center justify-center p-8 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900 hover:bg-zinc-900/50 text-zinc-500 hover:text-zinc-300 transition-all cursor-pointer text-center"
                   >
                     <Upload className="h-6 w-6 mb-2 text-zinc-650" />
                     <span className="text-xs font-bold uppercase tracking-wider">Upload Reference Image</span>
@@ -428,7 +428,7 @@ export const ExerciseDetail: React.FC = () => {
                     placeholder="Enter cues, tips, or setups (e.g., set bench to 30 degrees, tuck elbows)"
                     value={localExerciseNotes}
                     onChange={(e) => setLocalExerciseNotes(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-850 hover:border-zinc-800 rounded-xl px-3.5 py-3 text-xs text-zinc-200 placeholder:text-zinc-705 focus:outline-hidden"
+                    className="w-full bg-zinc-950 border border-zinc-850 hover:border-zinc-800 rounded-xl px-3.5 py-3 text-xs text-zinc-200 placeholder:text-zinc-700 focus:outline-hidden"
                   />
                   <div className="flex justify-end gap-2 text-xs">
                     <button
@@ -558,36 +558,36 @@ export const ExerciseDetail: React.FC = () => {
                     >
                       <defs>
                         <linearGradient id="colorWeight" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.25}/>
-                          <stop offset="95%" stopColor="#10b981" stopOpacity={0.0}/>
+                          <stop offset="5%" stopColor="#d9d0b8" stopOpacity={0.25}/>
+                          <stop offset="95%" stopColor="#d9d0b8" stopOpacity={0.0}/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1f1f22" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#2e2c27" vertical={false} />
                       <XAxis 
                         dataKey="formattedDate" 
-                        stroke="#52525b" 
-                        fontSize={9} 
+                        stroke="#8a8576" 
+                        fontSize={12} 
                         tickLine={false} 
                         axisLine={false} 
                         padding={{ left: 10, right: 10 }}
                       />
                       <YAxis 
-                        stroke="#52525b" 
-                        fontSize={9} 
+                        stroke="#8a8576" 
+                        fontSize={12} 
                         tickLine={false} 
                         axisLine={false} 
                         domain={['auto', 'auto']}
                       />
-                      <Tooltip content={<WeightTooltip />} cursor={{ stroke: '#27272a', strokeWidth: 1.5 }} />
+                      <Tooltip content={<WeightTooltip />} cursor={{ stroke: '#2e2c27', strokeWidth: 1.5 }} />
                       <Area 
                         type="monotone" 
                         dataKey="weight" 
-                        stroke="#10b981" 
+                        stroke="#d9d0b8" 
                         strokeWidth={2} 
                         fillOpacity={1} 
                         fill="url(#colorWeight)" 
-                        activeDot={{ r: 5, strokeWidth: 0, fill: '#10b981' }} 
-                        dot={{ r: 3, fill: '#10b981', strokeWidth: 0 }}
+                        activeDot={{ r: 5, strokeWidth: 0, fill: '#d9d0b8' }} 
+                        dot={{ r: 3, fill: '#d9d0b8', strokeWidth: 0 }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -614,36 +614,36 @@ export const ExerciseDetail: React.FC = () => {
                     >
                       <defs>
                         <linearGradient id="colorVolume" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.25}/>
-                          <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.0}/>
+                          <stop offset="5%" stopColor="#a99f86" stopOpacity={0.25}/>
+                          <stop offset="95%" stopColor="#a99f86" stopOpacity={0.0}/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1f1f22" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#2e2c27" vertical={false} />
                       <XAxis 
                         dataKey="formattedDate" 
-                        stroke="#52525b" 
-                        fontSize={9} 
+                        stroke="#8a8576" 
+                        fontSize={12} 
                         tickLine={false} 
                         axisLine={false} 
                         padding={{ left: 10, right: 10 }}
                       />
                       <YAxis 
-                        stroke="#52525b" 
-                        fontSize={9} 
+                        stroke="#8a8576" 
+                        fontSize={12} 
                         tickLine={false} 
                         axisLine={false} 
                         domain={['auto', 'auto']}
                       />
-                      <Tooltip content={<VolumeTooltip />} cursor={{ stroke: '#27272a', strokeWidth: 1.5 }} />
+                      <Tooltip content={<VolumeTooltip />} cursor={{ stroke: '#2e2c27', strokeWidth: 1.5 }} />
                       <Area 
                         type="monotone" 
                         dataKey="volume" 
-                        stroke="#0ea5e9" 
+                        stroke="#a99f86" 
                         strokeWidth={2} 
                         fillOpacity={1} 
                         fill="url(#colorVolume)" 
-                        activeDot={{ r: 5, strokeWidth: 0, fill: '#0ea5e9' }} 
-                        dot={{ r: 3, fill: '#0ea5e9', strokeWidth: 0 }}
+                        activeDot={{ r: 5, strokeWidth: 0, fill: '#a99f86' }} 
+                        dot={{ r: 3, fill: '#a99f86', strokeWidth: 0 }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>

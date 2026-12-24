@@ -23,6 +23,10 @@ export interface WorkoutSummary {
   date: string;
   name: string;
   exerciseCount: number;
+  /** Heaviest lift of the session. Optional: older Apps Script deployments don't send it. */
+  topLift?: { name: string; weight: string; unit: 'kg' | 'lb' | 'BW' };
+  /** Number of lifts that beat every earlier entry of the same exercise. Optional like topLift. */
+  prCount?: number;
 }
 
 export interface ExerciseHistoryItem {
@@ -50,4 +54,6 @@ export interface ExerciseSuggestion {
   videoUrl?: string;
   exerciseNotes?: string;
   date: string;
+  /** How many times the exercise was logged. Optional: older Apps Script deployments don't send it. */
+  timesLogged?: number;
 }
