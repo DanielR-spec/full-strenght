@@ -87,8 +87,8 @@ export const ExerciseSearch: React.FC = () => {
       {exercises && !isLoading && !isError && (
         <div className="space-y-3">
           {filteredExercises.length === 0 ? (
-            <div className="text-center py-12 bg-zinc-950/20 border border-dashed border-zinc-905 rounded-3xl space-y-4">
-              <div className="mx-auto w-10 h-10 bg-zinc-90 w bg-zinc-900/50 rounded-xl flex items-center justify-center text-zinc-500">
+            <div className="text-center py-12 bg-zinc-950/20 border border-dashed border-zinc-900 rounded-3xl space-y-4">
+              <div className="mx-auto w-10 h-10 bg-zinc-900/50 rounded-xl flex items-center justify-center text-zinc-500">
                 <Search className="h-5 w-5" />
               </div>
               <div className="space-y-1">

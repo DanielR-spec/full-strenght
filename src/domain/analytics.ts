@@ -85,6 +85,17 @@ export function weeklyFrequency(dates: string[]): { week: string; sessions: numb
   return [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([week, s]) => ({ week, sessions: s.size }));
 }
 
+/** Groups items by Monday-start week, preserving item order; weeks are ordered newest first. */
+export function groupByWeek<T extends { date: string }>(items: T[]): { week: string; items: T[] }[] {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const key = weekStart(item.date);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(item);
+  }
+  return [...groups.entries()].sort(([a], [b]) => b.localeCompare(a)).map(([week, list]) => ({ week, items: list }));
+}
+
 export function weekStart(date: string): string {
   const [y, m, d] = date.slice(0, 10).split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));

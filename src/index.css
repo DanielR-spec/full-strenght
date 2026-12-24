@@ -2,7 +2,52 @@
 
 @theme {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-heading: 'Outfit', 'Inter', -apple-system, sans-serif;
+  --font-heading: 'Barlow Condensed', 'Inter', -apple-system, sans-serif;
+
+  /*
+   * "Training ledger" palette. The legacy zinc and emerald scales are remapped so every
+   * existing utility picks up the new identity:
+   *   zinc    -> warm ink-to-paper neutrals (950 = page, 900 = surface, 100 = text)
+   *   emerald -> bone, the primary accent for actions and active states
+   * Ember (--color-signal) is reserved for personal records.
+   * 450/550/650/850/955 are intermediate stops the UI already references. 550-650 are only used
+   * for text, so they hold the 4.5:1 minimum contrast shade instead of getting darker.
+   */
+  --color-zinc-50: #f7f4ec;
+  --color-zinc-100: #ece6d8;
+  --color-zinc-200: #dad4c5;
+  --color-zinc-300: #bdb7a8;
+  --color-zinc-400: #a09a8b;
+  --color-zinc-450: #938e7f;
+  --color-zinc-500: #8a8576;
+  --color-zinc-550: #8a8576;
+  --color-zinc-600: #8a8576;
+  --color-zinc-650: #8a8576;
+  --color-zinc-700: #4a4740;
+  --color-zinc-800: #2e2c27;
+  --color-zinc-850: #242320;
+  --color-zinc-900: #1c1b17;
+  --color-zinc-950: #0f0e0c;
+  --color-zinc-955: #0a0a08;
+
+  --color-emerald-50: #fbf8f0;
+  --color-emerald-100: #f6f1e4;
+  --color-emerald-200: #f1ebdb;
+  --color-emerald-300: #ece5d2;
+  --color-emerald-400: #e6dfcb;
+  --color-emerald-450: #e0d8c2;
+  --color-emerald-500: #d9d0b8;
+  --color-emerald-600: #c5bba1;
+  --color-emerald-700: #a99f86;
+  --color-emerald-800: #7d7560;
+  --color-emerald-900: #4a4638;
+  --color-emerald-950: #2b2820;
+
+  --color-signal: #ff5b2e;
+
+  --color-rose-450: #ff4268;
+  --color-rose-955: #3f0216;
+  --color-sky-450: #00b1f9;
 }
 
 /* Customize scrollbars for a cleaner dark UI */
@@ -14,11 +59,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a; /* zinc-800 */
+  background: #2e2c27; /* zinc-800 */
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46; /* zinc-700 */
+  background: #4a4740; /* zinc-700 */
 }
 
 /* Hide standard arrows on number inputs for cleaner UI spacing */
@@ -43,6 +88,38 @@ input[type=number] {
 /* Focus outline helpers */
 input:focus, select:focus, textarea:focus {
   outline: none;
-  border-color: #10b981; /* emerald-500 */
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  border-color: var(--color-emerald-500);
+  box-shadow: 0 0 0 2px rgb(217 208 184 / 0.25);
+}
+
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--color-emerald-500);
+  outline-offset: 2px;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display type: condensed, uppercase page titles */
+h1.font-heading {
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Accessibility floor: legacy 9-11px utilities render at 12px */
+.text-\[9px\],
+.text-\[10px\],
+.text-\[11px\] {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* 16px controls on touch devices stop iOS from zooming on focus, so pinch-zoom can stay enabled */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px;
+  }
 }

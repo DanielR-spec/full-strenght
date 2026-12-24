@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   entryVolumeKg,
   estimatedOneRepMaxKg,
+  groupByWeek,
   personalRecords,
   weekStart,
   weeklyFrequency,
@@ -57,6 +58,14 @@ describe('analytics', () => {
     expect(weeklyFrequency(['2026-01-05', '2026-01-05', '2026-01-07', '2026-01-13'])).toEqual([
       { week: '2026-01-05', sessions: 2 },
       { week: '2026-01-12', sessions: 1 },
+    ]);
+  });
+
+  it('groups items by week, newest week first, keeping item order', () => {
+    const items = [{ date: '2026-01-13' }, { date: '2026-01-07' }, { date: '2026-01-05' }];
+    expect(groupByWeek(items)).toEqual([
+      { week: '2026-01-12', items: [{ date: '2026-01-13' }] },
+      { week: '2026-01-05', items: [{ date: '2026-01-07' }, { date: '2026-01-05' }] },
     ]);
   });
 });

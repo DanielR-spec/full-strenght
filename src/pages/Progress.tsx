@@ -4,22 +4,49 @@ import { Link } from 'react-router-dom';
 import { Trophy, Flame, CalendarDays, TrendingUp } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiClient, getApiUrl } from '../api/client';
+import type { ExerciseSuggestion } from '../types';
+import { formatDate } from '../utils/date';
 import {
   estimatedOneRepMaxKg,
   personalRecords,
   toLoggedEntries,
+  weekStart,
   weeklyFrequency,
   weeklyVolume,
 } from '../domain/analytics';
 
-const tooltipStyle = { background: '#18181b', border: '1px solid #27272a', borderRadius: 12, fontSize: 12 };
+const tooltipStyle = { background: '#1c1b17', border: '1px solid #2e2c27', borderRadius: 12, fontSize: 12 };
+const AXIS = '#8a8576';
+const GRID = '#2e2c27';
+const BONE = '#d9d0b8';
+const EXERCISE_KEY = 'fs.progressExercise';
 
-const Stat: React.FC<{ icon: React.ReactNode; label: string; value: string; sub?: string }> = ({ icon, label, value, sub }) => (
+const COMPOUND_LIFT = /squat|deadlift|bench|overhead|press|row|pull-?up|chin-?up/i;
+
+function pickDefaultExercise(suggestions: ExerciseSuggestion[], names: string[]): string {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(EXERCISE_KEY);
+  } catch {
+    // storage unavailable (e.g. private mode)
+  }
+  if (saved && names.includes(saved)) return saved;
+  // Older Apps Script deployments don't send timesLogged, so fall back to recognisable compound lifts
+  const weight = (s: ExerciseSuggestion) => s.timesLogged ?? (COMPOUND_LIFT.test(s.name) ? 1 : 0);
+  const ranked = [...suggestions].sort((a, b) => weight(b) - weight(a) || b.date.localeCompare(a.date));
+  return ranked[0]?.name ?? names[0] ?? '';
+}
+
+const Stat: React.FC<{ icon: React.ReactNode; label: string; value: string; sub?: string; highlight?: boolean }> = ({ icon, label, value, sub, highlight }) => (
   <div className="rounded-2xl border border-zinc-900 bg-zinc-900/40 p-3">
-    <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">{icon}{label}</div>
-    <div className="mt-1 text-xl font-extrabold font-heading text-zinc-100">{value}</div>
-    {sub && <div className="text-[10px] text-zinc-500">{sub}</div>}
+    <div className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider ${highlight ? 'text-signal' : 'text-zinc-400'}`}>{icon}{label}</div>
+    <div className="mt-1 font-heading text-3xl font-bold leading-none text-zinc-100">{value}</div>
+    {sub && <div className="mt-1 text-xs text-zinc-400">{formatDate(sub)}</div>}
   </div>
+);
+
+const Skeleton: React.FC<{ className: string }> = ({ className }) => (
+  <div className={`animate-pulse rounded-2xl border border-zinc-900 bg-zinc-900/50 ${className}`} />
 );
 
 export const Progress: React.FC = () => {
@@ -33,7 +60,16 @@ export const Progress: React.FC = () => {
     () => [...new Set((suggestions.data ?? []).map(s => s.name))].sort((a, b) => a.localeCompare(b)),
     [suggestions.data]
   );
-  const exercise = selected || names[0] || '';
+  const exercise = selected || pickDefaultExercise(suggestions.data ?? [], names);
+
+  const selectExercise = (name: string) => {
+    setSelected(name);
+    try {
+      localStorage.setItem(EXERCISE_KEY, name);
+    } catch {
+      // storage unavailable; selection still applies for this session
+    }
+  };
 
   const history = useQuery({
     queryKey: ['exerciseHistory', exercise],
@@ -63,7 +99,19 @@ export const Progress: React.FC = () => {
     return <p className="py-12 text-center text-sm text-zinc-400">Connect your data source to see progress.</p>;
   }
   if (workouts.isLoading || suggestions.isLoading) {
-    return <p className="py-12 text-center text-sm text-zinc-500" role="status">Loading your progress…</p>;
+    return (
+      <div className="space-y-6 pb-6" role="status" aria-label="Loading your progress">
+        <div>
+          <h1 className="font-heading font-extrabold text-zinc-100">Progress</h1>
+          <p className="text-xs text-zinc-400 mt-1.5">Strength, volume and consistency</p>
+        </div>
+        <Skeleton className="h-12" />
+        <div className="grid grid-cols-2 gap-3">
+          {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-[88px]" />)}
+        </div>
+        <Skeleton className="h-48" />
+      </div>
+    );
   }
   if (workouts.isError || suggestions.isError) {
     return <p className="py-12 text-center text-sm text-rose-400" role="alert">Could not load progress data. Try again later.</p>;
@@ -77,13 +125,14 @@ export const Progress: React.FC = () => {
     );
   }
 
-  const sessionsThisWeek = frequency.length ? frequency[frequency.length - 1].sessions : 0;
+  const thisWeek = weekStart(new Date().toLocaleDateString('en-CA'));
+  const sessionsThisWeek = weeklyFrequency((workouts.data ?? []).map(w => w.date)).find(f => f.week === thisWeek)?.sessions ?? 0;
 
   return (
     <div className="space-y-6 pb-6">
       <div>
-        <h1 className="text-2xl font-extrabold font-heading tracking-tight text-zinc-100">Progress</h1>
-        <p className="text-xs text-zinc-500 mt-0.5">Strength, volume and consistency</p>
+        <h1 className="font-heading font-extrabold text-zinc-100">Progress</h1>
+        <p className="text-xs text-zinc-400 mt-1.5">Strength, volume and consistency</p>
       </div>
 
       <div>
@@ -91,7 +140,7 @@ export const Progress: React.FC = () => {
         <select
           id="progress-exercise"
           value={exercise}
-          onChange={e => setSelected(e.target.value)}
+          onChange={e => selectExercise(e.target.value)}
           className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-3 text-sm text-zinc-100"
         >
           {names.map(n => <option key={n} value={n}>{n}</option>)}
@@ -99,14 +148,17 @@ export const Progress: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Stat icon={<Trophy className="h-3 w-3" />} label="Heaviest" value={records.heaviest ? `${Math.round(records.heaviest.weightKg * 10) / 10} kg` : '—'} sub={records.heaviest?.date} />
-        <Stat icon={<TrendingUp className="h-3 w-3" />} label="Best est. 1RM" value={records.bestOneRepMax ? `${Math.round(records.bestOneRepMax.estimatedOneRepMaxKg)} kg` : '—'} sub={records.bestOneRepMax?.date} />
+        <Stat highlight icon={<Trophy className="h-3 w-3" />} label="Heaviest" value={records.heaviest ? `${Math.round(records.heaviest.weightKg * 10) / 10} kg` : '—'} sub={records.heaviest?.date} />
+        <Stat highlight icon={<TrendingUp className="h-3 w-3" />} label="Best est. 1RM" value={records.bestOneRepMax ? `${Math.round(records.bestOneRepMax.estimatedOneRepMaxKg)} kg` : '—'} sub={records.bestOneRepMax?.date} />
         <Stat icon={<Flame className="h-3 w-3" />} label="Best volume" value={records.bestVolume ? `${Math.round(records.bestVolume.volumeKg).toLocaleString()} kg` : '—'} sub={records.bestVolume?.date} />
         <Stat icon={<CalendarDays className="h-3 w-3" />} label="This week" value={`${sessionsThisWeek} session${sessionsThisWeek === 1 ? '' : 's'}`} />
       </div>
 
       {history.isLoading ? (
-        <p className="text-center text-sm text-zinc-500" role="status">Loading {exercise}…</p>
+        <div className="space-y-6" role="status" aria-label={`Loading ${exercise}`}>
+          <Skeleton className="h-48" />
+          <Skeleton className="h-48" />
+        </div>
       ) : (
         <>
           <section aria-label="Estimated one-rep max over time">
@@ -114,11 +166,11 @@ export const Progress: React.FC = () => {
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={strength}>
-                  <CartesianGrid stroke="#27272a" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="date" stroke="#71717a" fontSize={10} />
-                  <YAxis stroke="#71717a" fontSize={10} width={36} domain={['auto', 'auto']} />
+                  <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="date" stroke={AXIS} fontSize={12} />
+                  <YAxis stroke={AXIS} fontSize={12} width={40} domain={['auto', 'auto']} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Area type="monotone" dataKey="e1rm" stroke="#10b981" fill="#10b98133" strokeWidth={2} />
+                  <Area type="monotone" dataKey="e1rm" stroke={BONE} fill={`${BONE}26`} strokeWidth={2} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -129,11 +181,11 @@ export const Progress: React.FC = () => {
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={volume}>
-                  <CartesianGrid stroke="#27272a" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="week" stroke="#71717a" fontSize={10} />
-                  <YAxis stroke="#71717a" fontSize={10} width={44} />
+                  <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="week" stroke={AXIS} fontSize={12} />
+                  <YAxis stroke={AXIS} fontSize={12} width={48} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="volume" fill="#10b981" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="volume" fill={BONE} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -146,11 +198,11 @@ export const Progress: React.FC = () => {
         <div className="h-40">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={frequency}>
-              <CartesianGrid stroke="#27272a" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="week" stroke="#71717a" fontSize={10} />
-              <YAxis stroke="#71717a" fontSize={10} width={24} allowDecimals={false} />
+              <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="week" stroke={AXIS} fontSize={12} />
+              <YAxis stroke={AXIS} fontSize={12} width={28} allowDecimals={false} />
               <Tooltip contentStyle={tooltipStyle} />
-              <Bar dataKey="sessions" fill="#34d399" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="sessions" fill={BONE} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
